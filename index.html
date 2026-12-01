@@ -41,93 +41,99 @@
      graphic BETWEEN the opening <div> and the closing </div> below.
      ===================================================================== -->
 <div class="showcase">
-  <!-- CSS: every rule starts with .showcase so nothing else on the page changes -->
+ <!-- CSS: every rule starts with .showcase so nothing else on the page changes -->
 <style>
   .showcase{--c:#064769}
-  .showcase .deck{max-width:640px;margin:0 auto;outline:none}
+  .showcase .cmp{max-width:640px;margin:0 auto;outline:none}
+  .showcase .hint{margin-bottom:6px;font-size:.85rem}
   .showcase .tabs{display:flex;gap:6px;margin-bottom:8px}
-  .showcase .tab{flex:1;min-height:36px;padding:0 6px;border:2px solid #333;border-radius:6px;background:#fff;color:#222;font:inherit;font-size:.9rem;cursor:pointer}
+  .showcase .tab{flex:1;min-height:40px;padding:0 6px;border:2px solid #333;border-radius:6px;background:#fff;color:#222;font:inherit;font-size:.9rem;cursor:pointer}
   .showcase .tab[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
-  .showcase .frame{width:100%;aspect-ratio:16/9;background:var(--c);border-radius:8px;overflow:hidden}
-  .showcase .frame iframe{width:100%;height:100%;border:0;display:block}
-  .showcase .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;min-height:44px}
-  .showcase .btn{width:44px;height:44px;border:0;border-radius:50%;background:var(--c);color:#fff;font-size:1.3rem;cursor:pointer}
-  .showcase .btn:disabled{opacity:.3;cursor:default}
-  .showcase .btn:focus-visible,.showcase .tab:focus-visible{outline:3px solid #000;outline-offset:2px}
-  .showcase .count{font-variant-numeric:tabular-nums}
+  .showcase .tab:focus-visible{outline:3px solid #000;outline-offset:2px}
+  .showcase .panel{border:2px solid var(--c);border-left-width:8px;border-radius:8px;padding:10px 14px;max-height:300px;overflow-y:auto;background:#fff;color:#222}
+  .showcase .row{margin-bottom:10px}
+  .showcase .label{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:bold;color:var(--c)}
+  .showcase .value{display:block;font-size:.95rem;line-height:1.35}
+  .showcase .note{margin-top:8px;font-size:.85rem}
   @media (max-width:600px){
     .showcase .tab{font-size:.75rem}
-    .showcase .link{font-size:.8rem}
+    .showcase .value{font-size:.88rem}
   }
 </style>
 
-<!-- HTML: three company tabs, the slide frame, the previous/next buttons, the slide counter, and a PDF link -->
-<div class="deck" tabindex="0" aria-label="Pitch deck viewer">
+<!-- HTML: three company tabs, a panel that shows how each pitch was tuned, and a note about what stayed the same -->
+<div class="cmp" tabindex="0" aria-label="Comparison of the three pitches">
+  <div class="hint">Tap a company to see how the pitch changed.</div>
   <div class="tabs">
     <button class="tab" data-i="0">Clark's Fork</button>
     <button class="tab" data-i="1">Thomas Hammer</button>
     <button class="tab" data-i="2">Heat Street</button>
   </div>
-  <div class="frame"></div>
-  <div class="bar">
-    <button class="btn prev" aria-label="Previous slide">&#8592;</button>
-    <span class="count"></span>
-    <a class="link" href="#">Open PDF</a>
-    <button class="btn next" aria-label="Next slide">&#8594;</button>
-  </div>
+  <div class="panel"></div>
+  <div class="note">In every deck: the goal to make it easier for young athletes from the Caribbean to play sports in the USA, and an average of about 15K views per post.</div>
 </div>
 
-<!-- JavaScript: switches between the three decks, shows one PDF page at a time, and handles the buttons and arrow keys -->
+<!-- JavaScript: fills the panel for the chosen company and handles the tabs and left/right arrow keys -->
 <script>
 (function () {
   var box = document.querySelector(".showcase");
-  var deck = box.querySelector(".deck");
-  var frame = box.querySelector(".frame");
-  var prev = box.querySelector(".prev");
-  var next = box.querySelector(".next");
-  var count = box.querySelector(".count");
-  var link = box.querySelector(".link");
+  var cmp = box.querySelector(".cmp");
+  var panel = box.querySelector(".panel");
   var tabs = box.querySelectorAll(".tab");
 
-  // file = PDF path inside slides/, total = number of slides, color = tab and button color
-  var DECKS = [
-    { file: "slides/Clarks Fork x Damoni McKenna Pitch Deck.pdf",   total: 20, color: "#064769" },
-    { file: "slides/Thomas Hammer x Damoni McKenna Pitch Deck.pdf", total: 19, color: "#4a7794" },
-    { file: "slides/Heat Street x Damoni McKenna Pitch Deck.pdf",   total: 20, color: "#a90b10" }
+  // each company: a color, then [label, text] rows (a row is skipped if left out)
+  var DATA = [
+    { color: "#064769", rows: [
+      ["Traits shown", "Empathetic, genuine, selfless, community-minded"],
+      ["Damoni offers", "Posts on his personal social media, autographs, appearances, and more"],
+      ["In return", "Food provided to the community"],
+      ["Deck look", "Navy blue and white"]
+    ]},
+    { color: "#4a7794", rows: [
+      ["Traits shown", "D1 soccer athlete, Gonzaga student, sports management, selfless, community-minded"],
+      ["Damoni offers", "Posts on his personal social media, autograph signings, appearances"],
+      ["In return", "Store credit and a chance to give back to the community"],
+      ["Content ideas", "Trying different drinks and foods, a day in the life, Instagram stories and posts"],
+      ["Deck look", "Slate blue and orange"]
+    ]},
+    { color: "#a90b10", rows: [
+      ["Traits shown", "D1 athlete, GU student, sport management, stylish, community-minded"],
+      ["Damoni offers", "Featured on company socials, autographs, a possible collab with teammate Matthew"],
+      ["In return", "Store credit and back-to-school shopping with local youth"],
+      ["Content ideas", "Fit checks and biweekly outfit builds; long-term, wearing the outfits before games"],
+      ["Deck look", "Cream and deep red"]
+    ]}
   ];
-  var d = 0, n = 1;
-
-  function show(num) {
-    var total = DECKS[d].total;
-    n = Math.max(1, Math.min(total, num));
-    var f = document.createElement("iframe");
-    f.src = encodeURI(DECKS[d].file) + "#page=" + n + "&view=Fit&toolbar=0&navpanes=0";
-    f.title = "Slide " + n + " of " + total;
-    frame.innerHTML = "";
-    frame.appendChild(f);
-    count.textContent = n + " / " + total;
-    prev.disabled = (n === 1);
-    next.disabled = (n === total);
-  }
+  var current = 0;
 
   function pick(i) {
-    d = i;
-    deck.style.setProperty("--c", DECKS[i].color);
-    link.href = encodeURI(DECKS[i].file);
+    current = (i + DATA.length) % DATA.length;
+    cmp.style.setProperty("--c", DATA[current].color);
+    panel.innerHTML = "";
+    DATA[current].rows.forEach(function (r) {
+      var row = document.createElement("div");
+      row.className = "row";
+      var label = document.createElement("span");
+      label.className = "label";
+      label.textContent = r[0];
+      var value = document.createElement("span");
+      value.className = "value";
+      value.textContent = r[1];
+      row.appendChild(label);
+      row.appendChild(value);
+      panel.appendChild(row);
+    });
     for (var k = 0; k < tabs.length; k++) {
-      tabs[k].setAttribute("aria-pressed", k === i ? "true" : "false");
+      tabs[k].setAttribute("aria-pressed", k === current ? "true" : "false");
     }
-    show(1);
   }
 
   for (var k = 0; k < tabs.length; k++) {
     tabs[k].addEventListener("click", function () { pick(Number(this.getAttribute("data-i"))); });
   }
-  prev.addEventListener("click", function () { show(n - 1); });
-  next.addEventListener("click", function () { show(n + 1); });
-  deck.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowLeft") { e.preventDefault(); show(n - 1); }
-    if (e.key === "ArrowRight") { e.preventDefault(); show(n + 1); }
+  cmp.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { e.preventDefault(); pick(current - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); pick(current + 1); }
   });
 
   pick(0);
