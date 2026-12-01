@@ -31,7 +31,73 @@
 <h1>Clarks Fork</h1>
 <p>The Company we believed Damoni had the most connection to was Clarks Fork</p>
 <p>Clarks Fork is a restaurant a little off campus that Damoni goes to a lot of the time and knows the owner, Julie.</p>
+<div class="showcase">
 
+<!-- CSS: every rule starts with .showcase so nothing else on the page changes -->
+<style>
+  .showcase{--navy:#064769}
+  .showcase .deck{max-width:746px;margin:0 auto;outline:none}
+  .showcase .frame{width:100%;aspect-ratio:16/9;background:var(--navy);border-radius:8px;overflow:hidden}
+  .showcase .frame iframe{width:100%;height:100%;border:0;display:block}
+  .showcase .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;min-height:44px}
+  .showcase .btn{width:44px;height:44px;border:0;border-radius:50%;background:var(--navy);color:#fff;font-size:1.3rem;cursor:pointer}
+  .showcase .btn:disabled{opacity:.3;cursor:default}
+  .showcase .btn:focus-visible{outline:3px solid #000;outline-offset:2px}
+  .showcase .count{font-variant-numeric:tabular-nums}
+  @media (max-width:600px){
+    .showcase .link{font-size:.8rem}
+  }
+</style>
+
+<!-- HTML: the slide frame, the previous/next buttons, the slide counter, and a PDF link -->
+<div class="deck" tabindex="0" aria-label="Clark’s Fork pitch deck">
+  <div class="frame"></div>
+  <div class="bar">
+    <button class="btn prev" aria-label="Previous slide">&#8592;</button>
+    <span class="count"></span>
+    <a class="link" href="slides/Clarks_Fork_x_Damoni_McKenna_Pitch_Deck.pdf">Open PDF</a>
+    <button class="btn next" aria-label="Next slide">&#8594;</button>
+  </div>
+</div>
+
+<!-- JavaScript: shows one page of the PDF at a time and handles the buttons and arrow keys -->
+<script>
+(function () {
+  var box = document.querySelector(".showcase");
+  var deck = box.querySelector(".deck");
+  var frame = box.querySelector(".frame");
+  var prev = box.querySelector(".prev");
+  var next = box.querySelector(".next");
+  var count = box.querySelector(".count");
+
+  var PDF = "slides/Clarks_Fork_x_Damoni_McKenna_Pitch_Deck.pdf";
+  var TOTAL = 20; // number of slides in the PDF
+  var n = 1;
+
+  function show(num) {
+    n = Math.max(1, Math.min(TOTAL, num));
+    var f = document.createElement("iframe");
+    f.src = PDF + "#page=" + n + "&view=Fit&toolbar=0&navpanes=0";
+    f.title = "Slide " + n + " of " + TOTAL;
+    frame.innerHTML = "";
+    frame.appendChild(f);
+    count.textContent = n + " / " + TOTAL;
+    prev.disabled = (n === 1);
+    next.disabled = (n === TOTAL);
+  }
+
+  prev.addEventListener("click", function () { show(n - 1); });
+  next.addEventListener("click", function () { show(n + 1); });
+  deck.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { e.preventDefault(); show(n - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); show(n + 1); }
+  });
+
+  show(1);
+})();
+</script>
+
+</div>
 <!-- Footer: fill in your name -->
 <footer>Built by Bee Chafee &middot; BMIS 235</footer>
 
