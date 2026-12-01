@@ -9,19 +9,37 @@
    so the menu and the pages look like one brand.
    ===================================================================== */
 
-body {
-    font-family: Georgia, "Times New Roman", serif;
-    background-color: #f4efe6;
-    color: #2b2b2b;
-    margin: 0;
-    padding: 0 20px 40px 20px;
+/* brand colors and font: change them here once and every page updates */
+:root {
+    --blue: #2b5d8c;
+    --blue-dark: #1f4568;
+    --cream: #f4efe6;
+    --ink: #2b2b2b;
+    --muted: #6b6b6b;
+    --font: Georgia, "Times New Roman", serif;
 }
 
-/* the menu at the top of every page */
+/* makes widths and padding add up the way you expect */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font);
+    background-color: var(--cream);
+    color: var(--ink);
+    margin: 0;
+    padding: 0 0 40px 0;
+}
+
+/* the menu at the top of every page: spans the full width and wraps on small screens */
 nav {
-    background-color: #2b5d8c;
+    background-color: var(--blue);
     padding: 14px;
-    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
 }
 
 /* every image inside the menu is forced to the same height.
@@ -29,8 +47,8 @@ nav {
    different: go back to Excel and make every cell the same size. */
 nav img {
     height: 50px;
-    margin: 4px;
-    vertical-align: middle;
+    display: block;
+    transition: opacity 0.15s;
 }
 
 /* no underline or border around the image links */
@@ -38,22 +56,99 @@ nav a {
     text-decoration: none;
 }
 
-h1 {
-    color: #2b5d8c;
-    text-align: center;
-    font-size: 40px;
+/* menu feedback: dims slightly on hover, outlined for keyboard users */
+nav a:hover img {
+    opacity: 0.85;
 }
 
-p {
-    max-width: 600px;
+nav a:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+}
+
+h1 {
+    color: var(--blue);
+    text-align: center;
+    font-size: clamp(2rem, 6vw, 2.75rem);
+    line-height: 1.15;
+    margin: 36px 0 12px 0;
+    padding: 0 20px;
+}
+
+/* a short accent bar under every page title */
+h1::after {
+    content: "";
+    display: block;
+    width: 64px;
+    height: 4px;
+    background-color: var(--blue);
+    border-radius: 2px;
+    margin: 14px auto 0 auto;
+}
+
+/* text is centered, comfortable to read, and never touches the screen edge */
+p, ul {
+    max-width: 640px;
     margin: 20px auto;
-    font-size: 18px;
-    line-height: 1.5;
+    padding: 0 20px;
+    font-size: 1.125rem;
+    line-height: 1.6;
+}
+
+ul {
+    padding-left: 44px;
+}
+
+li {
+    margin-bottom: 6px;
+}
+
+/* links inside the page text */
+p a, li a {
+    color: var(--blue);
+    text-underline-offset: 3px;
+}
+
+p a:hover, li a:hover {
+    color: var(--blue-dark);
+}
+
+/* the box where the interactive graphic goes */
+.showcase {
+    max-width: 800px;
+    margin: 32px auto;
+    padding: 0 20px;
 }
 
 footer {
+    max-width: 640px;
+    margin: 48px auto 0 auto;
+    padding: 16px 20px 0 20px;
     text-align: center;
-    font-size: 14px;
-    color: #777777;
-    margin-top: 40px;
+    font-size: 0.875rem;
+    color: var(--muted);
+    border-top: 1px solid rgba(43, 43, 43, 0.15);
+}
+
+/* phones: slightly smaller menu images and text */
+@media (max-width: 600px) {
+    nav {
+        padding: 10px;
+        gap: 6px;
+    }
+
+    nav img {
+        height: 38px;
+    }
+
+    p, ul {
+        font-size: 1rem;
+    }
+}
+
+/* respect people who turn off animations */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
 }
