@@ -2,21 +2,53 @@
    styles.css  ·  YOUR BRAND
    ---------------------------------------------------------------------
    This one file is your brand guide. Every page that links to it gets
-   the same font, the same colors and the same spacing.
-   Change a color here once, and every page changes.
-
-   Use the same font and colors you picked for your Excel menu images,
-   so the menu and the pages look like one brand.
+   the same font and spacing. Each page also gets its own colors,
+   matched to its pitch deck, through a class on the <body> tag.
    ===================================================================== */
 
-/* brand colors and font: change them here once and every page updates */
+/* default colors (the Welcome page): change them here once */
 :root {
-    --blue: #2b5d8c;
-    --blue-dark: #1f4568;
-    --cream: #f4efe6;
+    --primary: #2b5d8c;       /* titles and hover color */
+    --primary-dark: #1f4568;  /* links */
+    --accent: #2b5d8c;        /* the short bar under each title */
+    --nav: #2b5d8c;           /* menu bar background */
+    --bg: #f4efe6;            /* page background */
+    --ink: #2b2b2b;           /* main text */
+    --muted: #6b6b6b;         /* footer text */
+    --font: Georgia, "Times New Roman", serif;
+}
+
+/* Clark's Fork deck: navy and off-white, green from the logo */
+body.clarksfork {
+    --primary: #064769;
+    --primary-dark: #04293d;
+    --accent: #7bb661;
+    --nav: #064769;
+    --bg: #f5f3f0;
+    --ink: #2a2523;
+    --muted: #6b645f;
+}
+
+/* Thomas Hammer deck: slate blue and orange */
+body.thomashammer {
+    --primary: #4a7794;
+    --primary-dark: #345a75;
+    --accent: #f59a1d;
+    --nav: #4a7794;
+    --bg: #fbf8f1;
     --ink: #2b2b2b;
     --muted: #6b6b6b;
-    --font: Georgia, "Times New Roman", serif;
+}
+
+/* Heat Street deck: cream and deep red */
+body.heatstreet {
+    --primary: #a90b10;
+    --primary-dark: #7a080c;
+    --accent: #1d1d1d;
+    --nav: #a90b10;
+    --bg: #f1ead7;
+    --ink: #1d1d1d;
+    --muted: #5f5a4c;
 }
 
 /* makes widths and padding add up the way you expect */
@@ -26,7 +58,7 @@
 
 body {
     font-family: var(--font);
-    background-color: var(--cream);
+    background-color: var(--bg);
     color: var(--ink);
     margin: 0;
     padding: 0 0 40px 0;
@@ -34,7 +66,7 @@ body {
 
 /* the menu at the top of every page: spans the full width and wraps on small screens */
 nav {
-    background-color: var(--blue);
+    background-color: var(--nav);
     padding: 14px;
     display: flex;
     flex-wrap: wrap;
@@ -67,7 +99,7 @@ nav a:focus-visible {
 }
 
 h1 {
-    color: var(--blue);
+    color: var(--primary);
     text-align: center;
     font-size: clamp(2rem, 6vw, 2.75rem);
     line-height: 1.15;
@@ -81,7 +113,7 @@ h1::after {
     display: block;
     width: 64px;
     height: 4px;
-    background-color: var(--blue);
+    background-color: var(--accent);
     border-radius: 2px;
     margin: 14px auto 0 auto;
 }
@@ -105,12 +137,12 @@ li {
 
 /* links inside the page text */
 p a, li a {
-    color: var(--blue);
+    color: var(--primary-dark);
     text-underline-offset: 3px;
 }
 
 p a:hover, li a:hover {
-    color: var(--blue-dark);
+    color: var(--primary);
 }
 
 /* the box where the interactive graphic goes */
